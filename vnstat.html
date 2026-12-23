@@ -179,6 +179,33 @@ footer a:hover { text-decoration:underline; }
     .details { margin:0 8px 12px; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+
+/* Interface group traffic distributions */
+.group-heading { flex-wrap: wrap; align-items:center; }
+.group-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.group-controls .segments button { padding:6px 10px; font-size:12px; }
+.group-description { margin:0 0 14px; color:var(--muted); font-size:12px; line-height:1.6; }
+#groupCharts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.group-card { padding:18px; min-width:0; }
+.group-card h3 { font-family:inherit; font-size:16px; letter-spacing:-.015em; }
+.group-card .subtitle { margin-top:5px; }
+.pie-content { display:grid; grid-template-columns:minmax(145px,.85fr) minmax(0,1.2fr); align-items:center; gap:18px; margin-top:17px; }
+.pie-graphic { display:grid; place-items:center; width:100%; max-width:225px; aspect-ratio:1; border-radius:50%; margin:auto; }
+.pie-hole { display:flex; flex-direction:column; justify-content:center; align-items:center; width:62%; aspect-ratio:1; border-radius:50%; background:#101c28; box-shadow:0 0 0 1px #314152; padding:8px; text-align:center; }
+.pie-hole strong { font-size:clamp(13px,1.5vw,22px); font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.pie-hole span { font-size:11px; color:var(--muted); margin-top:4px; }
+.pie-legend { min-width:0; }
+.pie-row { display:grid; grid-template-columns:10px minmax(0,1fr) auto auto; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #243546; font-size:12px; font-variant-numeric:tabular-nums; }
+.pie-row:last-child { border-bottom:0; }
+.pie-swatch { width:9px; height:9px; border-radius:3px; }
+.pie-name { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--text); overflow-wrap:anywhere; }
+.pie-value { color:#c7d6e1; white-space:nowrap; }
+.pie-share { color:var(--muted); min-width:42px; text-align:right; }
+.pie-note { margin:10px 0 0; font-size:11px; color:var(--warning); line-height:1.5; }
+@media (max-width:1100px) and (min-width:921px) { .pie-content { grid-template-columns:1fr; } .pie-graphic { max-width:180px; } }
+@media (max-width:920px) { #groupCharts { grid-template-columns:1fr; } }
+@media (max-width:480px) { .pie-content { grid-template-columns:1fr; gap:10px; } .pie-graphic { max-width:180px; } .group-card { padding:15px; } .group-controls { width:100%; } }
+
 </style>
 </head>
 <body>
@@ -224,6 +251,26 @@ footer a:hover { text-decoration:underline; }
     <div id="comparison"></div>
     <div id="combinedChart"></div>
 </section>
+
+<section id="groups" aria-label="Traffic by interface group" hidden>
+    <div class="section-title group-heading">
+        <h2>Traffic by interface group</h2>
+        <div class="group-controls">
+            <div class="segments" role="group" aria-label="Pie chart time range" id="pieScope">
+                <button type="button" data-scope="period" aria-pressed="true">Selected timeframe</button>
+                <button type="button" data-scope="lifetime" aria-pressed="false">Lifetime</button>
+            </div>
+            <div class="segments" role="group" aria-label="Pie chart traffic direction" id="pieDirection">
+                <button type="button" data-direction="total" aria-pressed="true">RX + TX</button>
+                <button type="button" data-direction="rx" aria-pressed="false">RX</button>
+                <button type="button" data-direction="tx" aria-pressed="false">TX</button>
+            </div>
+        </div>
+    </div>
+    <p class="group-description">Each chart compares interfaces within its own group. Parent, VLAN, bridge and tunnel counters can overlap; group totals are not additive.</p>
+    <div id="groupCharts"></div>
+</section>
+
 <div class="section-title"><h2>Network interfaces</h2><span id="currentPeriod">Hourly</span></div>
 <div id="empty" class="message">Loading vnStat data…</div>
 <section id="interfaces" aria-label="Individual interface traffic"></section>
@@ -582,17 +629,102 @@ function interfaceCard(iface) {
     article.append(stats,chartBlock("iface:"+iface.name,individualSeries(iface,selected),selected));
     return article;
 }
+
+const GROUP_COLORS = ["#63dbc7","#85a7fa","#f1c477","#c59af4","#f08e95","#86c8ed","#a4d878","#d0a47e","#d2c4f7","#7bd4a9"];
+let pieScope = "period", pieDirection = "total";
+function interfaceGroups(interfaces) {
+    // Keep the requested VLANs visible even if they have no exported data,
+    // and discover any new numeric VLAN subinterfaces automatically.
+    const vlans = (parent, known) => {
+        const names = new Set(known.map(id=>parent+"."+id));
+        for (const iface of interfaces) {
+            if (iface.name.startsWith(parent+".") && /^\d+$/.test(iface.name.slice(parent.length+1)))
+                names.add(iface.name);
+        }
+        return [...names].sort((a,b)=>Number(a.split(".").at(-1))-Number(b.split(".").at(-1)));
+    };
+    return [
+        {title:"Physical interfaces",names:["eth0","eth1"]},
+        {title:"Bridge, tunnel & Docker",names:["br0","tun0","docker0"]},
+        {title:"eth0 VLANs",names:vlans("eth0",[98,99])},
+        {title:"eth1 VLANs",names:vlans("eth1",[2,6,10,20,30,40,50])}
+    ];
+}
+function groupDistribution(group, interfaces, period, scope, direction) {
+    const lookup = new Map(interfaces.map(iface=>[iface.name,iface]));
+    const members = group.names.map(name=>lookup.get(name)).filter(Boolean);
+    // Select the same time buckets for every slice; otherwise interfaces
+    // with missing or shorter histories could be compared over different dates.
+    // For Top days, rank that group's daily totals, not independent top lists.
+    const window = scope === "lifetime" ? [] : aggregateSeries(period === "top" ? members : interfaces, period);
+    const source = period === "top" ? "day" : period;
+    const keys = new Set(window.map(row=>row.key));
+    const slices = group.names.map((name,index)=>{
+        const iface = lookup.get(name);
+        const records = iface && scope !== "lifetime" ? iface.series[source].filter(row=>keys.has(row.key)) : [];
+        const available = !!iface && (scope === "lifetime" || records.length > 0);
+        const values = !available ? null : scope === "lifetime" ? iface.lifetime : sum(records);
+        return {name, color:GROUP_COLORS[index%GROUP_COLORS.length], values,
+            value:values ? (direction === "total" ? total(values) : values[direction]) : null,
+            recorded:records.length, expected:window.length, present:!!iface};
+    });
+    return {slices, window, total:slices.reduce((n,s)=>n+(s.value??0),0)};
+}
+function pieCard(group) {
+    const result=groupDistribution(group,model.interfaces,selected,pieScope,pieDirection);
+    const article=make("article","panel group-card");
+    article.append(make("h3","",group.title));
+    const range = pieScope === "lifetime" ? "Recorded lifetime" :
+        selected === "top" ? "Group top "+result.window.length+" retained days (ranked by RX + TX)" :
+        PERIODS[selected].label+" · "+result.window.length+" entries";
+    const dateRange=pieScope==="period"&&selected!=="top"&&result.window.length
+        ? " · "+result.window[0].label+" to "+result.window.at(-1).label : "";
+    article.append(make("p","subtitle",range+dateRange));
+    const content=make("div","pie-content"), graphic=make("div","pie-graphic"), hole=make("div","pie-hole"), legend=make("div","pie-legend");
+    const anyData=result.slices.some(s=>s.value!==null);
+    let angle=0;
+    const stops=[];
+    for(const slice of result.slices) {
+        if(slice.value>0 && result.total>0){
+            const end=angle+360*slice.value/result.total;
+            stops.push(slice.color+" "+angle+"deg "+Math.min(360,end)+"deg");
+            angle=end;
+        }
+        const row=make("div","pie-row"), swatch=make("span","pie-swatch");
+        swatch.style.backgroundColor=slice.value===null?"#465363":slice.color;
+        const share = slice.value===null ? "—" : result.total>0 ? (slice.value/result.total*100).toFixed(1)+"%" : "0%";
+        row.append(swatch,make("span","pie-name",slice.name),make("span","pie-value",slice.value===null?"—":bytes(slice.value)),make("span","pie-share",share));
+        row.title=slice.values ? "RX: "+bytes(slice.values.rx)+" · TX: "+bytes(slice.values.tx)+
+            (pieScope==="period"?" · "+slice.recorded+"/"+slice.expected+" entries":"") : "No recorded data";
+        legend.append(row);
+    }
+    if(stops.length && angle<360) stops.push("#253646 "+angle+"deg 360deg");
+    graphic.style.background=stops.length?"conic-gradient("+stops.join(",")+")":"#253646";
+    graphic.setAttribute("role","img");
+    graphic.setAttribute("aria-label",group.title+": "+result.slices.map(slice=>slice.name+" "+(slice.value===null?"no data":bytes(slice.value))).join(", "));
+    hole.append(make("strong","",anyData?bytes(result.total):"—"),make("span","",pieDirection==="total"?"Total traffic":pieDirection==="rx"?"Received":"Sent"));
+    graphic.append(hole);content.append(graphic,legend);article.append(content);
+    const missing=result.slices.filter(s=>s.value===null).map(s=>s.name);
+    const partial=result.slices.filter(s=>s.value!==null&&pieScope==="period"&&s.recorded<s.expected).map(s=>s.name);
+    if(missing.length||partial.length)article.append(make("p","pie-note",
+        [missing.length?"No data: "+missing.join(", "):"",partial.length?"Partial history: "+partial.join(", "):""].filter(Boolean).join(" · ")));
+    return article;
+}
+function renderGroups() {
+    $("groupCharts").replaceChildren(...interfaceGroups(model.interfaces).map(pieCard));
+}
+
 function render() {
     if(!model)return;
     observer.disconnect();charts.clear();
     const has=!!model.interfaces.length;
-    $("overview").hidden=!has;$("empty").hidden=has;
+    $("overview").hidden=!has;$("groups").hidden=!has;$("empty").hidden=has;
     $("empty").textContent="No monitored interfaces found.";
     $("count").textContent=model.interfaces.length;
     $("countLabel").textContent=model.interfaces.length===1?"interface":"interfaces";
     $("currentPeriod").textContent=PERIODS[selected].label+" · ↓ Received / ↑ Sent";
     $("version").textContent="vnStat "+model.version+" · Server-local dates · IEC units";
-    if(has)renderOverview();
+    if(has){renderOverview();renderGroups();}
     $("interfaces").replaceChildren(...model.interfaces.map(interfaceCard));
     schedulePaint();
 }
@@ -632,6 +764,22 @@ $("timeframes").addEventListener("click",event=>{
         btn.setAttribute("aria-pressed",String(btn.dataset.period===selected));
     render();
 });
+
+$("pieScope").addEventListener("click",event=>{
+    const button=event.target.closest("button[data-scope]");
+    if(!button||!["period","lifetime"].includes(button.dataset.scope))return;
+    pieScope=button.dataset.scope;
+    for(const btn of $("pieScope").querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.scope===pieScope));
+    if(model)renderGroups();
+});
+$("pieDirection").addEventListener("click",event=>{
+    const button=event.target.closest("button[data-direction]");
+    if(!button||!["total","rx","tx"].includes(button.dataset.direction))return;
+    pieDirection=button.dataset.direction;
+    for(const btn of $("pieDirection").querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.direction===pieDirection));
+    if(model)renderGroups();
+});
+
 $("refresh").addEventListener("click",refresh);
 refresh();
 setInterval(refresh,REFRESH_MS);
