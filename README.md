@@ -15,6 +15,8 @@ Copy the vnstat.html to a directory you can load from the browser.
 Add the following cronjob:
 `*/5 * * * * vnstat --json a 0 > /var/www/vnstat/vnstat.json`
 
+Then just load the web page and enjoy!
+
 # Screenshots
 
 ![vnStat web dashboard — screenshot 1](screenshots/vnstat1.png)
@@ -23,7 +25,6 @@ Add the following cronjob:
 
 ![vnStat web dashboard — screenshot 3](screenshots/vnstat3.png)
 
-Then just load the web page and enjoy!
 
 # Discalamer
 This whole page was generated using AI.
