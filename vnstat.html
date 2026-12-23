@@ -99,39 +99,90 @@ h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; font-weight: 680; }
 .port-shape::before { position:absolute; content:""; height: 4px; width: 9px; background: #183431; border: 1px solid #77decb; border-top: 0; bottom: -3px; left: 2px; border-radius: 0 0 2px 2px; }
 .port-shape::after { content:""; position:absolute; width: 2px; height: 4px; background: #77decb; top: 2px; left: 3px; box-shadow: 3px 0 #77decb, 6px 0 #77decb; }
 h3 { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 19px; margin: 0; font-weight: 600; letter-spacing: -.04em; overflow-wrap: anywhere; }
-.graphs { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 15px; }
-.graph { border: 1px solid #233342; border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; margin: 0; }
-.graph figcaption { padding: 10px 13px; border-bottom: 1px solid #203040; font-size: 12px; color: #b0bfcc; font-weight: 650; }
-.graph-stage { min-height: 110px; padding: 15px 10px; display: grid; place-items: center; }
-.graph-stage img { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; filter: invert(1) hue-rotate(180deg); }
-.graph-stage img[hidden], .graph-stage .placeholder[hidden] { display: none; }
-.placeholder { color: var(--muted); text-align: center; padding: 16px; font-size: 12px; }
-.message { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; color: var(--muted); text-align: center; padding: 36px 20px; }
-#notice { margin: 16px 0 0; color: var(--warning); background: #2b231b; border: 1px solid #5a4633; border-radius: 9px; padding: 11px 14px; }
-footer { display: flex; justify-content: space-between; gap: 12px; color: #8295a8; font-size: 12px; margin-top: 24px; }
-footer a { color: #8dd7cc; text-decoration: none; }
-footer a:hover { text-decoration: underline; }
-@media (max-width: 920px) {
-    .toolbar { align-items: flex-start; }
-    .timeframe { flex-direction: column; align-items: flex-start; gap: 7px; }
-    .count { padding-top: 4px; }
+
+.subtitle { color: var(--muted); font-size: 12px; margin: 3px 0 0; line-height: 1.5; }
+.panel { border: 1px solid var(--line); background: linear-gradient(135deg,#152230,#0e1823 60%); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 28px #0003; }
+#overview { margin-top: 24px; }
+.panel-header { padding: 20px 22px 15px; display: flex; align-items: flex-start; justify-content: space-between; gap:12px; }
+.panel-header h2 { font-size: 19px; }
+.legend { display:flex; gap:14px; align-items:center; font-size:12px; color:var(--muted); white-space:nowrap; }
+.legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+.rx { color:#63dbc7; } .tx { color:#85a7fa; }
+.rx-bg { background:#63dbc7; } .tx-bg { background:#85a7fa; }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:0 22px 14px; }
+.metric { padding:15px; border:1px solid #2a3c4d; border-radius:10px; background:#0a141f99; min-width:0; }
+.metric-label { color:var(--muted); font-size:12px; font-weight:600; }
+.metric-value { display:block; font-size:clamp(20px,2.6vw,31px); letter-spacing:-.04em; margin-top:5px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.metric-split { margin-top:10px; height:5px; border-radius:4px; display:flex; overflow:hidden; background:#273746; }
+.filterbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 22px 15px; border-top:1px solid var(--line); }
+.filterbar label { display:flex; align-items:center; gap:7px; cursor:pointer; padding:6px 10px; border:1px solid #304151; background:#0b141e; border-radius:7px; font-family:ui-monospace,monospace; font-size:13px; }
+input[type=checkbox] { accent-color:#5cdbc7; }
+.filterbar button { background:#1b2a36; color:var(--text); border:1px solid #304151; padding:6px 9px; border-radius:7px; cursor:pointer; }
+.note { color:var(--muted); font-size:12px; padding:0 22px 15px; margin:0; line-height:1.6; }
+.chart-wrap { padding:0 15px 16px; min-width:0; }
+.chart-head { display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:14px 5px 7px; }
+.chart-head strong { color:var(--text); font-size:13px; }
+.chart-head span { color:var(--muted); font-size:12px; text-align:right; }
+.plot { position:relative; min-width:0; background:#0b141e; border:1px solid #233342; border-radius:10px; overflow:hidden; }
+.plot canvas { display:block; width:100%; height:245px; }
+#overview .plot canvas { height:280px; }
+.tooltip { position:absolute; pointer-events:none; background:#1b2b38; color:var(--text); border:1px solid #45606d; border-radius:8px; padding:8px 11px; font-size:12px; white-space:pre-line; line-height:1.6; z-index:2; max-width:100%; box-shadow:0 4px 15px #0006; }
+.details { margin:0 15px 15px; border:1px solid #273747; border-radius:9px; overflow:hidden; background:#0b141e; }
+.details summary { cursor:pointer; padding:11px 13px; font-size:13px; font-weight:600; color:#c0d0db; }
+.table-wrap { overflow:auto; max-height:350px; }
+table { width:100%; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-size:12px; }
+th,td { padding:9px 13px; border-top:1px solid #223240; }
+th { position:sticky; top:0; background:#172431; color:var(--muted); font-weight:600; z-index:1; }
+th:first-child,td:first-child { text-align:left; }
+td:first-child { color:#c5d2de; }
+tr:hover td { background:#182a36; }
+td.empty { text-align:center; color:var(--muted); }
+.iface-summary { padding:14px 15px 0; }
+.iface-summary .metric-split { margin:10px 8px 3px; }
+.metric > .subtitle { grid-column:1/-1; }
+.iface-summary table td,.iface-summary table th { padding:7px 8px; }
+.iface-summary table th { position:static; background:transparent; }
+.interface-head .meta { margin-left:auto; font-size:11px; color:var(--muted); text-align:right; overflow-wrap:anywhere; min-width:0; }
+.interface-head .alias { font-size:12px; color:var(--muted); overflow-wrap:anywhere; margin-top:3px; }
+.coverage { color:var(--warning); }
+.message { border:1px solid var(--line); background:var(--panel); border-radius:12px; color:var(--muted); text-align:center; padding:36px 20px; }
+#notice { margin:16px 0 0; color:var(--warning); background:#2b231b; border:1px solid #5a4633; border-radius:9px; padding:11px 14px; }
+footer { display:flex; justify-content:space-between; gap:12px; color:#8295a8; font-size:12px; margin-top:24px; }
+footer a { color:#8dd7cc; text-decoration:none; }
+footer a:hover { text-decoration:underline; }
+[hidden] { display:none !important; }
+@media (max-width:920px) {
+    .toolbar { align-items:flex-start; }
+    .timeframe { flex-direction:column; align-items:flex-start; gap:7px; }
+    .count { padding-top:4px; }
+    #interfaces { grid-template-columns:1fr; }
 }
-@media (max-width: 710px) {
-    .shell { padding-top: 20px; }
-    header { align-items: flex-start; gap: 12px; margin-bottom: 20px; }
-    .brand-icon { width: 43px; height: 43px; border-radius: 11px; }
-    .refresh-area { gap: 8px; flex-direction: column-reverse; align-items: flex-end; }
-    .status { font-size: 11px; }
-    .status > span:last-child { display: none; }
-    .refresh { padding: 0 10px; min-height: 35px; font-size: 12px; }
-    .toolbar { position: static; flex-direction: column; gap: 9px; padding: 12px; }
-    .segments button { padding: 8px 10px; }
-    #interfaces { grid-template-columns: 1fr; }
+@media (max-width:710px) {
+    .shell { padding-top:20px; }
+    header { align-items:flex-start; gap:12px; margin-bottom:20px; }
+    .brand-icon { width:43px; height:43px; border-radius:11px; }
+    .refresh-area { gap:8px; flex-direction:column-reverse; align-items:flex-end; }
+    .status { font-size:11px; }
+    .status > span:last-child { display:none; }
+    .refresh { padding:0 10px; min-height:35px; font-size:12px; }
+    .toolbar { position:static; flex-direction:column; gap:9px; padding:12px; }
+    .segments button { padding:8px 10px; }
+    .metrics { grid-template-columns:1fr; gap:8px; padding:0 15px 14px; }
+    .metric { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px 12px; padding:10px 12px; }
+    .metric-value { margin:0; }
+    .metric-split { grid-column:1/-1; margin:4px 0 0; }
+    .panel-header { padding:16px 15px 12px; flex-wrap:wrap; }
+    .filterbar { padding:12px 15px; }
+    .note { padding:0 15px 13px; }
+    .chart-wrap { padding:0 8px 10px; }
+    .iface-summary { padding:12px 8px 0; }
+    .details { margin:0 8px 12px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
+
 <main class="shell">
 <header>
     <div class="brand">
@@ -150,25 +201,36 @@ footer a:hover { text-decoration: underline; }
     <div class="timeframe">
         <span class="tool-label" id="timeframe-label">Timeframe</span>
         <div class="segments" role="group" aria-labelledby="timeframe-label" id="timeframes">
-            <button type="button" data-period="5" aria-pressed="false">5-minute</button>
-            <button type="button" data-period="h" aria-pressed="true">Hourly</button>
-            <button type="button" data-period="d" aria-pressed="false">Daily</button>
-            <button type="button" data-period="m" aria-pressed="false">Monthly</button>
-            <button type="button" data-period="y" aria-pressed="false">Yearly</button>
-            <button type="button" data-period="t" aria-pressed="false">Top days</button>
+            <button type="button" data-period="fiveminute" aria-pressed="false">5-minute</button>
+            <button type="button" data-period="hour" aria-pressed="true">Hourly</button>
+            <button type="button" data-period="day" aria-pressed="false">Daily</button>
+            <button type="button" data-period="month" aria-pressed="false">Monthly</button>
+            <button type="button" data-period="year" aria-pressed="false">Yearly</button>
+            <button type="button" data-period="top" aria-pressed="false">Top days</button>
         </div>
     </div>
     <div class="count"><strong id="count">—</strong> <span id="countLabel">interfaces</span></div>
 </div>
 <div id="notice" role="alert" hidden></div>
-<div class="section-title"><h2>Network interfaces</h2><span>Summary + <span id="currentPeriod">Hourly</span></span></div>
-<div id="empty" class="message">Loading interfaces…</div>
-<section id="interfaces" aria-label="Network interface traffic graphs"></section>
-<footer><span>Traffic data provided by <a href="https://humdi.net/vnstat/" target="_blank" rel="noopener noreferrer">vnStat</a></span><span>All times as reported by the server</span></footer>
+
+<section id="overview" class="panel" aria-label="Combined interface traffic" hidden>
+    <div class="panel-header">
+        <div><h2>Combined traffic</h2><p class="subtitle" id="overviewSubtitle"></p></div>
+        <div class="legend"><span><i class="rx-bg"></i>Received</span><span><i class="tx-bg"></i>Sent</span></div>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="filterbar" id="filters" aria-label="Interfaces included in combined traffic"></div>
+    <p class="note">Combined values sum interface counters. Bridged, physical and tunnel interfaces may count the same traffic more than once. Uncheck interfaces to exclude them from this total.</p>
+    <div id="comparison"></div>
+    <div id="combinedChart"></div>
+</section>
+<div class="section-title"><h2>Network interfaces</h2><span id="currentPeriod">Hourly</span></div>
+<div id="empty" class="message">Loading vnStat data…</div>
+<section id="interfaces" aria-label="Individual interface traffic"></section>
+<footer><span>Traffic data provided by <a href="https://humdi.net/vnstat/" target="_blank" rel="noopener noreferrer">vnStat</a></span><span id="version">Server-local dates · IEC units</span></footer>
 </main>
 <script>
 "use strict";
-
 // A small, seamless honeycomb tile, drawn locally; no external images or fonts.
 (function drawHexGrid() {
     const r = 13, step = Math.sqrt(3) * r;
@@ -197,163 +259,382 @@ footer a:hover { text-decoration: underline; }
 })();
 
 const REFRESH_MS = 60_000;
-const periods = { "5": "5-minute", h: "Hourly", d: "Daily", m: "Monthly", y: "Yearly", t: "Top days" };
-const cards = new Map();
-let selected = "h";
-let refreshInProgress = false;
+const PERIODS = {
+    fiveminute: { label:"5-minute", limit:48 },
+    hour: { label:"Hourly", limit:24 },
+    day: { label:"Daily", limit:30 },
+    month: { label:"Monthly", limit:12 },
+    year: { label:"Yearly", limit:10 },
+    top: { label:"Top days", limit:10 }
+};
+const RX = "#63dbc7", TX = "#85a7fa";
 const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+};
+let selected = "hour", model = null, busy = false;
+const excluded = new Set();
+const openDetails = new Set();
+const charts = new Map();
+let resizeFrame = null;
+const pad = n => String(n).padStart(2,"0");
+const bytes = n => {
+    if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+    const units = ["B","KiB","MiB","GiB","TiB","PiB","EiB"];
+    let v = n, u = 0;
+    while (v >= 1024 && u < units.length-1) { v /= 1024; u++; }
+    return v.toLocaleString("en-US",{maximumFractionDigits:u ? 2 : 0}) + " " + units[u];
+};
+const volume = v => Number.isFinite(Number(v)) && v !== null && v !== "" && Number(v) >= 0 ? Number(v) : 0;
+const total = r => r.rx + r.tx;
+const sum = rows => rows.reduce((s,r) => ({rx:s.rx+r.rx,tx:s.tx+r.tx}),{rx:0,tx:0});
 
-// Relative URLs work at both / and a subdirectory such as /vnstat/.
-function assetURL(filename, stamp) {
-    const url = new URL(filename, document.baseURI);
-    url.searchParams.set("_", stamp);
-    return url.href;
+// Use the server's calendar values, not the browser's timezone. Newer API
+// versions can include an epoch timestamp, which disambiguates repeated hours.
+function dateLabel(entry, period) {
+    const d = entry?.date;
+    if (!d || !Number.isInteger(d.year)) return null;
+    const year = String(d.year).padStart(4,"0");
+    if (period === "year") return year;
+    if (!Number.isInteger(d.month)) return null;
+    const month = year + "-" + pad(d.month);
+    if (period === "month") return month;
+    if (!Number.isInteger(d.day)) return null;
+    const day = month + "-" + pad(d.day);
+    if (period !== "hour" && period !== "fiveminute") return day;
+    const t = entry.time;
+    if (!t || !Number.isInteger(t.hour)) return null;
+    return day + " " + pad(t.hour) + ":" + pad(t.minute ?? 0);
 }
-function graphFigure(label) {
-    const figure = document.createElement("figure");
-    figure.className = "graph";
-    const caption = document.createElement("figcaption");
-    caption.textContent = label;
-    const stage = document.createElement("div");
-    stage.className = "graph-stage";
-    const image = document.createElement("img");
-    image.hidden = true;
-    const placeholder = document.createElement("div");
-    placeholder.className = "placeholder";
-    placeholder.textContent = "Loading graph…";
-    stage.append(image, placeholder);
-    figure.append(caption, stage);
-    return { figure, caption, stage, image, placeholder, request: 0, file: "" };
+function bucket(entry, period) {
+    const label = dateLabel(entry,period);
+    if (!label) return null;
+    const epoch = Number(entry.timestamp);
+    const timestamp = (period === "hour" || period === "fiveminute") &&
+        entry.timestamp != null && Number.isFinite(epoch) ? epoch : null;
+    return {key:timestamp === null ? label : label+"@"+timestamp, label,timestamp,rx:volume(entry.rx),tx:volume(entry.tx)};
 }
-function makeCard(name) {
-    const article = document.createElement("article");
-    article.className = "interface";
-    const heading = document.createElement("div");
-    heading.className = "interface-head";
-    const port = document.createElement("span");
-    port.className = "port";
-    port.setAttribute("aria-hidden", "true");
-    const portShape = document.createElement("span");
-    portShape.className = "port-shape";
-    port.append(portShape);
-    const title = document.createElement("h3");
-    title.textContent = name;
-    heading.append(port, title);
-    const graphs = document.createElement("div");
-    graphs.className = "graphs";
-    const summary = graphFigure("Summary");
-    const detail = graphFigure(periods[selected]);
-    graphs.append(summary.figure, detail.figure);
-    article.append(heading, graphs);
-    return { article, summary, detail };
+function chronological(a,b) {
+    return a.timestamp !== null && b.timestamp !== null
+        ? a.timestamp-b.timestamp
+        : a.label.localeCompare(b.label);
 }
-function loadGraph(graph, name, suffix, stamp) {
-    const filename = encodeURIComponent(name) + "_" + suffix + ".png";
-    const label = suffix === "s" ? "Summary" : periods[suffix];
-    const request = ++graph.request;
-    if (graph.file !== filename) {
-        graph.image.hidden = true;
-        graph.placeholder.hidden = false;
-        graph.placeholder.textContent = "Loading graph…";
+function readSeries(iface, period) {
+    const raw = iface.traffic?.[period] ?? [];
+    const byKey = new Map();
+    for (const item of Array.isArray(raw) ? raw : []) {
+        const row = bucket(item,period);
+        if (!row) continue;
+        // Older JSON lacks epoch timestamps; repeated DST buckets cannot be
+        // distinguished, so preserve their volume by merging identical labels.
+        const existing = byKey.get(row.key);
+        if (existing) { existing.rx += row.rx; existing.tx += row.tx; }
+        else byKey.set(row.key,row);
     }
-    graph.caption.textContent = label;
-    // Preload to avoid flashing the previous time period or stale responses.
-    const next = new Image();
-    next.alt = name + " — " + label + " traffic graph";
-    next.onload = () => {
-        if (request !== graph.request) return;
-        graph.image.replaceWith(next);
-        graph.image = next;
-        graph.file = filename;
-        graph.placeholder.hidden = true;
-    };
-    next.onerror = () => {
-        if (request !== graph.request) return;
-        if (graph.file === filename && !graph.image.hidden) {
-            graph.caption.textContent = label + " · refresh failed";
-        } else {
-            graph.image.hidden = true;
-            graph.placeholder.hidden = false;
-            graph.placeholder.textContent = "Graph unavailable: " + name + "_" + suffix + ".png";
-        }
-    };
-    next.src = assetURL(filename, stamp);
+    return [...byKey.values()];
 }
-function reconcile(names, stamp) {
-    const active = new Set(names);
-    for (const [name, card] of cards) {
-        if (!active.has(name)) {
-            card.article.remove();
-            cards.delete(name);
+function buildModel(data) {
+    if (!Array.isArray(data.interfaces) || Number(data.jsonversion) < 2 || !Number.isFinite(Number(data.jsonversion)))
+        throw new Error("Expected vnStat 2.x JSON (API version 2 or later).");
+    const names = new Set();
+    const interfaces = [];
+    for (const iface of data.interfaces) {
+        if (typeof iface.name !== "string" || names.has(iface.name) || !iface.traffic) continue;
+        names.add(iface.name);
+        const series = {};
+        for (const period of Object.keys(PERIODS)) series[period] = readSeries(iface,period);
+        interfaces.push({
+            name:iface.name,alias:iface.alias || "",created:dateLabel(iface.created,"day"),
+            updated:dateLabel(iface.updated,"fiveminute") || dateLabel(iface.updated,"day"),
+            lifetime:{rx:volume(iface.traffic.total?.rx),tx:volume(iface.traffic.total?.tx)},
+            series
+        });
+    }
+    const updated = interfaces.map(i=>i.updated).filter(Boolean).sort().at(-1) || "";
+    const days = interfaces.flatMap(i=>i.series.day.map(r=>r.label)).sort();
+    const day = updated.slice(0,10) || days.at(-1) || "";
+    const months = interfaces.flatMap(i=>i.series.month.map(r=>r.label)).sort();
+    return {interfaces,version:data.vnstatversion || "",updated,day,month:day.slice(0,7)||months.at(-1)||""};
+}
+function aggregateSeries(interfaces, period) {
+    // A merged top-days list must be derived from the aligned DAILY history,
+    // never by adding independent per-interface top-N rankings.
+    const source = period === "top" ? "day" : period;
+    const map = new Map();
+    for (const iface of interfaces) {
+        for (const row of iface.series[source]) {
+            let item = map.get(row.key);
+            if (!item) {
+                item = {...row,rx:0,tx:0,coverage:0};
+                map.set(row.key,item);
+            }
+            item.rx += row.rx; item.tx += row.tx; item.coverage++;
         }
     }
-    for (const name of names) {
-        if (!cards.has(name)) cards.set(name, makeCard(name));
-        const card = cards.get(name);
-        $("interfaces").append(card.article);
-        loadGraph(card.summary, name, "s", stamp);
-        loadGraph(card.detail, name, selected, stamp);
-    }
-    $("count").textContent = names.length;
-    $("countLabel").textContent = names.length === 1 ? "interface" : "interfaces";
-    $("empty").hidden = names.length !== 0;
-    $("empty").textContent = "No interfaces are listed in the interfaces file.";
+    const rows = [...map.values()];
+    if (period === "top") rows.sort((a,b)=>total(b)-total(a)||b.label.localeCompare(a.label));
+    else rows.sort(chronological);
+    return period === "top" ? rows.slice(0,PERIODS[period].limit) : rows.slice(-PERIODS[period].limit);
 }
-function selectPeriod(period) {
-    if (!Object.hasOwn(periods, period) || selected === period) return;
-    selected = period;
-    for (const btn of $("timeframes").querySelectorAll("button")) {
-        btn.setAttribute("aria-pressed", String(btn.dataset.period === selected));
-    }
-    $("currentPeriod").textContent = periods[selected];
-    const stamp = Date.now();
-    for (const [name, card] of cards) loadGraph(card.detail, name, selected, stamp);
+function individualSeries(iface, period) {
+    const raw = iface.series[period].length || period !== "top" ? iface.series[period] : iface.series.day;
+    const rows = raw.slice();
+    if (period === "top") return rows.sort((a,b)=>total(b)-total(a)||b.label.localeCompare(a.label)).slice(0,PERIODS[period].limit);
+    return rows.sort(chronological).slice(-PERIODS[period].limit);
 }
-function setStatus(state, message) {
-    $("status").dataset.state = state;
-    $("statusText").textContent = message;
+function summary(interfaces, period) {
+    const values = [];
+    for (const iface of interfaces) {
+        const row = period === "total" ? iface.lifetime :
+            iface.series[period].find(r=>r.label === model[period]);
+        if (row) values.push(row);
+    }
+    if (!values.length) return null;
+    return {...sum(values),coverage:values.length,expected:interfaces.length};
+}
+function coverageText(r) {
+    return r && r.coverage < r.expected ? " · "+r.coverage+"/"+r.expected+" interfaces" : "";
+}
+function metric(label,r) {
+    const el = make("div","metric");
+    el.append(make("div","metric-label",label+coverageText(r)),make("strong","metric-value",r?bytes(total(r)):"—"));
+    const split=make("div","metric-split");
+    if (r && total(r)>0) {
+        const rx=make("span","rx-bg"),tx=make("span","tx-bg");
+        rx.style.width=(100*r.rx/total(r))+"%"; tx.style.width=(100*r.tx/total(r))+"%";
+        split.append(rx,tx);
+    }
+    split.title=r?"Received "+bytes(r.rx)+" · Sent "+bytes(r.tx):"No data";
+    el.append(split);
+    const text=make("div","subtitle",r?"↓ "+bytes(r.rx)+"   ↑ "+bytes(r.tx):"No recorded data");
+    el.append(text);
+    return el;
+}
+function createTable(headers, rows, cls="") {
+    const wrapper=make("div","table-wrap "+cls), table=make("table"), head=make("thead"), tr=make("tr");
+    for (const label of headers) { const th=make("th","",label); th.scope="col"; tr.append(th); }
+    head.append(tr); table.append(head);
+    const body=make("tbody");
+    if (!rows.length) {
+        const row=make("tr"), td=make("td","empty","No recorded data");
+        td.colSpan=headers.length;row.append(td);body.append(row);
+    }
+    for (const values of rows) {
+        const row=make("tr");
+        values.forEach((v,index)=>row.append(make("td",headers[index]==="Received"?"rx":headers[index]==="Sent"?"tx":"",v)));
+        body.append(row);
+    }
+    table.append(body);wrapper.append(table);return wrapper;
+}
+function detailsTable(key,label,headers,rows,defaultOpen=false) {
+    const el=make("details","details");
+    el.open=openDetails.has(key) || (defaultOpen && !openDetails.has("closed:"+key));
+    el.addEventListener("toggle",()=>{
+        if (!el.isConnected) return;
+        if (el.open) {openDetails.add(key);openDetails.delete("closed:"+key);}
+        else {openDetails.delete(key);openDetails.add("closed:"+key);}
+    });
+    el.append(make("summary","",label),createTable(headers,rows));
+    return el;
+}
+function pointLabel(row,period,prev) {
+    // Keep the axis compact. Full dates are always in the table and tooltip.
+    if (period === "hour" || period === "fiveminute") {
+        if (!prev || row.label.slice(0,10)!==prev.label.slice(0,10))
+            return row.label.slice(5,10)+" "+row.label.slice(11);
+        return row.label.slice(11);
+    }
+    if (period==="year" || period==="month") return row.label;
+    return row.label.slice(5);
+}
+function niceMax(max) {
+    if (max<=0) return 1;
+    const power=10**Math.floor(Math.log10(max));
+    const ratio=max/power;
+    return [1,2,2.5,5,10].find(n=>n>=ratio)*power;
+}
+function paint(canvas,chart) {
+    const rect=canvas.getBoundingClientRect(),W=rect.width,H=rect.height;
+    if (!W || !H) return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    const ctx=canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(dpr,dpr);
+    ctx.font="11px system-ui, sans-serif";
+    const rows=chart.rows;
+    if (!rows.length) {
+        ctx.fillStyle="#92a4b6";ctx.textAlign="center";ctx.fillText("No recorded traffic for this timeframe",W/2,H/2);
+        chart.plot=null;return;
+    }
+    const max=niceMax(Math.max(...rows.map(total)));
+    const left=Math.max(64,ctx.measureText(bytes(max)).width+15),right=14,top=16,bottom=34;
+    const plotWidth=Math.max(1,W-left-right),height=H-top-bottom;
+    ctx.lineWidth=1;ctx.textAlign="right";
+    for (let i=0;i<=4;i++){
+        const y=top+height*(1-i/4);
+        ctx.strokeStyle="#263644";ctx.beginPath();ctx.moveTo(left,y+.5);ctx.lineTo(W-right,y+.5);ctx.stroke();
+        ctx.fillStyle="#93a5b6";ctx.fillText(bytes(max*i/4),left-8,y+4);
+    }
+    const slot=plotWidth/rows.length,bar=Math.min(slot*.72,42);
+    const labelEvery=Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor(plotWidth/82))));
+    rows.forEach((row,index)=>{
+        const x=left+slot*(index+.5),rh=row.rx/max*height,th=row.tx/max*height;
+        ctx.fillStyle=RX;ctx.fillRect(x-bar/2,top+height-rh,bar,rh);
+        ctx.fillStyle=TX;ctx.fillRect(x-bar/2,top+height-rh-th,bar,th);
+        if (chart.expected && row.coverage<chart.expected) {
+            ctx.fillStyle="#f1c477";ctx.fillRect(x-2,top+height+4,4,4);
+        }
+        if(index%labelEvery===0){
+            ctx.textAlign="center";ctx.fillStyle="#93a5b6";
+            ctx.fillText(pointLabel(row,chart.period,rows[index-1]),x,top+height+21,Math.max(10,slot*labelEvery-5));
+        }
+    });
+    chart.plot={left,plotWidth,slot};
+}
+function schedulePaint() {
+    if (resizeFrame!==null) cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>{
+        resizeFrame=null;
+        for(const [canvas,chart] of charts) paint(canvas,chart);
+    });
+}
+const observer = new ResizeObserver(schedulePaint);
+function chartBlock(key, rows, period, expected=0, combined=false) {
+    const frag=make("div"), box=make("div","chart-wrap"), head=make("div","chart-head");
+    const desc=period==="top" ? (combined?"Top retained daily totals":"Top recorded days") : PERIODS[period].label+" traffic";
+    head.append(make("strong","",desc),make("span","",rows.length?rows.length+" entries · "+bytes(total(sum(rows))):"No data"));
+    const plot=make("div","plot"), canvas=make("canvas"), tip=make("div","tooltip");
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",desc+" — stacked received and sent bytes. Exact values are in the table below.");
+    tip.hidden=true;
+    plot.append(canvas,tip);box.append(head,plot);
+    const chart={rows,period,expected,plot:null};
+    charts.set(canvas,chart);observer.observe(canvas);
+    canvas.addEventListener("pointermove",event=>{
+        if(!chart.plot) return;
+        const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left;
+        const index=Math.floor((x-chart.plot.left)/chart.plot.slot);
+        if(index<0||index>=rows.length){tip.hidden=true;return;}
+        const r=rows[index];
+        tip.textContent=r.label+"\n↓ Received: "+bytes(r.rx)+"\n↑ Sent: "+bytes(r.tx)+"\nTotal: "+bytes(total(r))+(expected?"\nReporting: "+r.coverage+"/"+expected+" interfaces":"");
+        tip.hidden=false;
+        tip.style.left=Math.max(4,Math.min(x+12,rect.width-tip.offsetWidth-4))+"px";
+        tip.style.top="8px";
+    });
+    canvas.addEventListener("pointerleave",()=>tip.hidden=true);
+    canvas.addEventListener("pointerdown",()=>tip.hidden=true);
+    frag.append(box);
+    if(rows.some(r=>expected && r.coverage<expected))
+        frag.append(make("p","note coverage","Amber markers indicate periods with missing interface records; totals include available data only."));
+    const list=period==="top"?rows:rows.slice().reverse();
+    const headers=["Period","Received","Sent","Total",...(expected?["Reporting"]:[])];
+    const records=list.map(r=>[r.label,bytes(r.rx),bytes(r.tx),bytes(total(r)),...(expected?[r.coverage+"/"+expected]:[])]);
+    frag.append(detailsTable(key,"Traffic data · "+rows.length+" entries",headers,records,combined));
+    return frag;
+}
+function renderOverview() {
+    const included=model.interfaces.filter(i=>!excluded.has(i.name));
+    $("overviewSubtitle").textContent=included.length+" of "+model.interfaces.length+" interfaces included"+
+        (model.updated?" · Latest database update "+model.updated:"");
+    $("metrics").replaceChildren(metric("Recorded lifetime",summary(included,"total")),
+        metric("Today"+(model.day?" · "+model.day:""),summary(included,"day")),
+        metric("This month"+(model.month?" · "+model.month:""),summary(included,"month")));
+    $("filters").replaceChildren(make("span","tool-label","Include in total"));
+    for(const iface of model.interfaces){
+        const label=make("label"),input=make("input");
+        input.type="checkbox";input.checked=!excluded.has(iface.name);
+        input.addEventListener("change",()=>{if(input.checked)excluded.delete(iface.name);else excluded.add(iface.name);render();});
+        label.append(input,document.createTextNode(iface.name));$("filters").append(label);
+    }
+    const all=make("button","","Select all");
+    all.type="button";all.addEventListener("click",()=>{excluded.clear();render();});$("filters").append(all);
+    const comparison=included.map(i=>[i.name,bytes(i.lifetime.rx),bytes(i.lifetime.tx),bytes(total(i.lifetime))]);
+    const grand=summary(included,"total");
+    if(grand)comparison.push(["Combined",bytes(grand.rx),bytes(grand.tx),bytes(total(grand))]);
+    $("comparison").replaceChildren(detailsTable("comparison","Lifetime traffic by interface",["Interface","Received","Sent","Total"],comparison));
+    $("combinedChart").replaceChildren(chartBlock("combined-period",aggregateSeries(included,selected),selected,included.length,true));
+}
+function interfaceCard(iface) {
+    const article=make("article","interface"),head=make("div","interface-head"),port=make("span","port");
+    port.setAttribute("aria-hidden","true");port.append(make("span","port-shape"));
+    const title=make("div");title.append(make("h3","",iface.name));
+    if(iface.alias)title.append(make("div","alias",iface.alias));
+    head.append(port,title,make("div","meta",iface.created?"Since "+iface.created:""));
+    article.append(head);
+    const stats=make("div","iface-summary");
+    const summaryRows=[["Lifetime",summary([iface],"total")],["Today",summary([iface],"day")],["This month",summary([iface],"month")]]
+        .map(([label,r])=>[label,r?bytes(r.rx):"—",r?bytes(r.tx):"—",r?bytes(total(r)):"—"]);
+    stats.append(createTable(["Summary","Received","Sent","Total"],summaryRows));
+    const split=make("div","metric-split");
+    split.setAttribute("role","img");
+    split.setAttribute("aria-label","Lifetime traffic split: received "+bytes(iface.lifetime.rx)+", sent "+bytes(iface.lifetime.tx));
+    if(total(iface.lifetime)>0) {
+        const rx=make("span","rx-bg"), tx=make("span","tx-bg");
+        rx.style.width=(100*iface.lifetime.rx/total(iface.lifetime))+"%";
+        tx.style.width=(100*iface.lifetime.tx/total(iface.lifetime))+"%";
+        split.append(rx,tx);
+    }
+    stats.append(split);
+    article.append(stats,chartBlock("iface:"+iface.name,individualSeries(iface,selected),selected));
+    return article;
+}
+function render() {
+    if(!model)return;
+    observer.disconnect();charts.clear();
+    const has=!!model.interfaces.length;
+    $("overview").hidden=!has;$("empty").hidden=has;
+    $("empty").textContent="No monitored interfaces found.";
+    $("count").textContent=model.interfaces.length;
+    $("countLabel").textContent=model.interfaces.length===1?"interface":"interfaces";
+    $("currentPeriod").textContent=PERIODS[selected].label+" · ↓ Received / ↑ Sent";
+    $("version").textContent="vnStat "+model.version+" · Server-local dates · IEC units";
+    if(has)renderOverview();
+    $("interfaces").replaceChildren(...model.interfaces.map(interfaceCard));
+    schedulePaint();
+}
+function setStatus(state,message) {
+    $("status").dataset.state=state;$("statusText").textContent=message;
 }
 async function refresh() {
-    if (refreshInProgress) return;
-    refreshInProgress = true;
-    $("refresh").disabled = true;
-    setStatus("loading", "Refreshing…");
-    const stamp = Date.now();
+    if(busy)return;
+    busy=true;$("refresh").disabled=true;setStatus("loading","Refreshing…");
     try {
-        const response = await fetch(assetURL("interfaces", stamp), {
-            cache: "no-store",
-            signal: AbortSignal.timeout(15000)
-        });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const body = await response.text();
-        // Whitespace-delimited names, including tabs and newlines; remove duplicates.
-        // Refuse characters that can change URL paths or identify invalid Linux names.
-        const names = [...new Set(body.trim().split(/\s+/).filter(name =>
-            name && !/[\/\\\x00-\x1f]/.test(name) && name !== "." && name !== ".."
-        ))];
-        reconcile(names, stamp);
-        $("notice").hidden = true;
-        setStatus("ready", "Refreshed " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-    } catch (err) {
-        $("notice").textContent = "Could not load interfaces (" + err.message + "). Check that the interfaces file is available beside this page.";
-        $("notice").hidden = false;
-        setStatus("error", "Refresh failed");
-        if (!cards.size) {
-            $("empty").hidden = false;
-            $("empty").textContent = "No interface data could be loaded.";
-        }
-    } finally {
-        $("refresh").disabled = false;
-        refreshInProgress = false;
-    }
+        const url=new URL("vnstat.json",document.baseURI);
+        url.searchParams.set("_",Date.now());
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),15000);
+        let data;
+        try {
+            const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+            if(!response.ok)throw new Error("HTTP "+response.status);
+            data=await response.json();
+        } finally {clearTimeout(timeout);}
+        const next=buildModel(data);
+        model=next;
+        render();
+        $("notice").hidden=true;
+        setStatus("ready","Refreshed "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+    } catch(error) {
+        $("notice").textContent="Unable to load vnstat.json: "+error.message+(model?". Showing the previous snapshot.":". Run the export script and serve this page over HTTP.");
+        $("notice").hidden=false;setStatus("error","Refresh failed");
+        if(!model){$("empty").hidden=false;$("empty").textContent="No vnStat data loaded.";}
+    } finally {busy=false;$("refresh").disabled=false;}
 }
-$("timeframes").addEventListener("click", event => {
-    const button = event.target.closest("button[data-period]");
-    if (button) selectPeriod(button.dataset.period);
+$("timeframes").addEventListener("click",event=>{
+    const button=event.target.closest("button[data-period]");
+    if(!button || !(button.dataset.period in PERIODS))return;
+    selected=button.dataset.period;
+    for(const btn of $("timeframes").querySelectorAll("button"))
+        btn.setAttribute("aria-pressed",String(btn.dataset.period===selected));
+    render();
 });
-$("refresh").addEventListener("click", refresh);
+$("refresh").addEventListener("click",refresh);
 refresh();
-setInterval(refresh, REFRESH_MS);
+setInterval(refresh,REFRESH_MS);
 </script>
 </body>
 </html>
