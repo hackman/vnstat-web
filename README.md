@@ -15,6 +15,13 @@ Copy the vnstat.html to a directory you can load from the browser.
 Add the following cronjob:
 `*/5 * * * * vnstat --json a 0 > /var/www/vnstat/vnstat.json`
 
+# Screenshots
+
+![vnStat web dashboard — screenshot 1](screenshots/vnstat1.png)
+
+![vnStat web dashboard — screenshot 2](screenshots/vnstat2.png)
+
+![vnStat web dashboard — screenshot 3](screenshots/vnstat3.png)
 
 Then just load the web page and enjoy!
 
