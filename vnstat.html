@@ -142,6 +142,8 @@ h3 { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", mon
 .chart-head span { color:var(--muted); font-size:12px; text-align:right; }
 .plot { position:relative; min-width:0; background:#170e1b; border:1px solid #3b2941; border-radius:10px; overflow:hidden; }
 .plot canvas { display:block; width:100%; height:245px; }
+.plot canvas[data-interactive="true"] { cursor:pointer; }
+.plot canvas:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
 #overview .plot canvas { height:280px; }
 .tooltip { position:absolute; pointer-events:none; background:#35243b; color:var(--text); border:1px solid #805277; border-radius:8px; padding:8px 11px; font-size:12px; white-space:pre-line; line-height:1.6; z-index:2; max-width:100%; box-shadow:0 4px 15px #0006; }
 .details { margin:0 15px 15px; border:1px solid #44304a; border-radius:9px; overflow:hidden; background:#170e1b; }
@@ -153,6 +155,10 @@ th { position:sticky; top:0; background:#302034; color:var(--muted); font-weight
 th:first-child,td:first-child { text-align:left; }
 td:first-child { color:#e7d2e5; }
 tr:hover td { background:#36223c; }
+tr[data-selected="true"] td { background:#522840; font-weight:650; border-top-color:#96527b; }
+tr[data-selected="true"] td:first-child { box-shadow:inset 3px 0 0 var(--accent); color:#ffc0e1; }
+tr[data-selected="true"]:focus { outline:2px solid var(--accent); outline-offset:-2px; }
+.table-wrap { scroll-padding-top:35px; }
 td.empty { text-align:center; color:var(--muted); }
 .iface-summary { padding:14px 15px 0; }
 .iface-summary .metric-split { margin:10px 8px 3px; }
@@ -259,7 +265,7 @@ footer a:hover { text-decoration:underline; }
             <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <div class="interface-dropdown" id="interfaceDropdown" hidden>
-            <div class="dropdown-head"><strong id="interfaceDropdownTitle">Include in combined traffic</strong><span id="selectedCount" aria-live="polite"></span></div>
+            <div class="dropdown-head"><strong id="interfaceDropdownTitle">Select interfaces</strong><span id="selectedCount" aria-live="polite"></span></div>
             <div id="filters" role="group" aria-labelledby="interfaceDropdownTitle"></div>
             <div class="dropdown-actions">
                 <button type="button" id="selectAllInterfaces">Select all</button>
@@ -276,7 +282,7 @@ footer a:hover { text-decoration:underline; }
         <div class="legend"><span><i class="rx-bg"></i>Received</span><span><i class="tx-bg"></i>Sent</span></div>
     </div>
     <div class="metrics" id="metrics"></div>
-    <p class="note">Combined values sum interface counters. Bridged, physical and tunnel interfaces may count the same traffic more than once. Use the interface menu above to change which interfaces contribute to this total.</p>
+    <p class="note">Combined values sum interface counters. Bridged, physical and tunnel interfaces may count the same traffic more than once. Use the interface menu to change which interfaces contribute to this total and which individual cards are shown.</p>
     <div id="comparison"></div>
     <div id="combinedChart"></div>
 </section>
@@ -354,6 +360,7 @@ const make = (tag, cls, text) => {
 let selected = "hour", model = null, busy = false;
 const excluded = new Set(["br0","tun0","docker0"]);
 const openDetails = new Set();
+const selectedPeriods = new Map();
 const charts = new Map();
 let resizeFrame = null;
 const pad = n => String(n).padStart(2,"0");
@@ -489,7 +496,7 @@ function metric(label,r) {
     el.append(text);
     return el;
 }
-function createTable(headers, rows, cls="") {
+function createTable(headers, rows, cls="", rowNodes=null) {
     const wrapper=make("div","table-wrap "+cls), table=make("table"), head=make("thead"), tr=make("tr");
     for (const label of headers) { const th=make("th","",label); th.scope="col"; tr.append(th); }
     head.append(tr); table.append(head);
@@ -501,11 +508,12 @@ function createTable(headers, rows, cls="") {
     for (const values of rows) {
         const row=make("tr");
         values.forEach((v,index)=>row.append(make("td",headers[index]==="Received"?"rx":headers[index]==="Sent"?"tx":"",v)));
+        if(rowNodes)rowNodes.push(row);
         body.append(row);
     }
     table.append(body);wrapper.append(table);return wrapper;
 }
-function detailsTable(key,label,headers,rows,defaultOpen=false) {
+function detailsTable(key,label,headers,rows,defaultOpen=false,rowNodes=null) {
     const el=make("details","details");
     el.open=openDetails.has(key) || (defaultOpen && !openDetails.has("closed:"+key));
     el.addEventListener("toggle",()=>{
@@ -513,7 +521,7 @@ function detailsTable(key,label,headers,rows,defaultOpen=false) {
         if (el.open) {openDetails.add(key);openDetails.delete("closed:"+key);}
         else {openDetails.delete(key);openDetails.add("closed:"+key);}
     });
-    el.append(make("summary","",label),createTable(headers,rows));
+    el.append(make("summary","",label),createTable(headers,rows,"",rowNodes));
     return el;
 }
 function pointLabel(row,period,prev) {
@@ -559,6 +567,10 @@ function paint(canvas,chart) {
     const labelEvery=Math.max(1,Math.ceil(rows.length/Math.max(1,Math.floor(plotWidth/82))));
     rows.forEach((row,index)=>{
         const x=left+slot*(index+.5),rh=row.rx/max*height,th=row.tx/max*height;
+        if(row.key===(chart.cursorKey??chart.selectedKey)) {
+            ctx.fillStyle="#ff72b825";ctx.fillRect(left+slot*index,top,slot,height);
+            ctx.strokeStyle="#ff72b8";ctx.strokeRect(x-bar/2-.5,top+height-rh-th-.5,bar+1,Math.max(1,rh+th)+1);
+        }
         ctx.fillStyle=RX;ctx.fillRect(x-bar/2,top+height-rh,bar,rh);
         ctx.fillStyle=TX;ctx.fillRect(x-bar/2,top+height-rh-th,bar,th);
         if (chart.expected && row.coverage<chart.expected) {
@@ -569,7 +581,7 @@ function paint(canvas,chart) {
             ctx.fillText(pointLabel(row,chart.period,rows[index-1]),x,top+height+21,Math.max(10,slot*labelEvery-5));
         }
     });
-    chart.plot={left,plotWidth,slot};
+    chart.plot={left,plotWidth,slot,top,bottom:top+height+28};
 }
 function schedulePaint() {
     if (resizeFrame!==null) cancelAnimationFrame(resizeFrame);
@@ -584,32 +596,85 @@ function chartBlock(key, rows, period, expected=0, combined=false) {
     const desc=period==="top" ? (combined?"Top retained daily totals":"Top recorded days") : PERIODS[period].label+" traffic";
     head.append(make("strong","",desc),make("span","",rows.length?rows.length+" entries · "+bytes(total(sum(rows))):"No data"));
     const plot=make("div","plot"), canvas=make("canvas"), tip=make("div","tooltip");
+    const selectionKey=JSON.stringify([key,period]);
     canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label",desc+" — stacked received and sent bytes. Exact values are in the table below.");
+    canvas.setAttribute("aria-label",desc+" — stacked received and sent bytes. Click a column or use the arrow keys and Enter to open its table row.");
+    if(rows.length) {
+        canvas.tabIndex=0;
+        canvas.dataset.interactive="true";
+    }
     tip.hidden=true;
     plot.append(canvas,tip);box.append(head,plot);
-    const chart={rows,period,expected,plot:null};
+    const chart={rows,period,expected,plot:null,selectedKey:selectedPeriods.get(selectionKey),cursorKey:null};
     charts.set(canvas,chart);observer.observe(canvas);
-    canvas.addEventListener("pointermove",event=>{
-        if(!chart.plot) return;
-        const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left;
+    const list=period==="top"?rows:rows.slice().reverse();
+    const headers=["Period","Received","Sent","Total",...(expected?["Reporting"]:[])];
+    const records=list.map(r=>[r.label,bytes(r.rx),bytes(r.tx),bytes(total(r)),...(expected?[r.coverage+"/"+expected]:[])]);
+    const rowNodes=[];
+    const details=detailsTable(key,"Traffic data · "+rows.length+" entries",headers,records,combined,rowNodes);
+    // Match on the full record key (including epoch timestamp where present),
+    // rather than a formatted date or row index, even for reversed tables.
+    const tableRows=new Map(list.map((record,i)=>[record.key,rowNodes[i]]));
+    function highlight(recordKey) {
+        for(const [rowKey,row] of tableRows)row.dataset.selected=String(rowKey===recordKey);
+    }
+    function selectRecord(index) {
+        const record=rows[index];
+        if(!record)return;
+        const target=tableRows.get(record.key);
+        if(!target)return;
+        chart.selectedKey=record.key;chart.cursorKey=null;
+        selectedPeriods.set(selectionKey,record.key);
+        highlight(record.key);
+        details.open=true;openDetails.add(key);openDetails.delete("closed:"+key);
+        tip.hidden=true;
+        target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"center",inline:"nearest",behavior:"auto"});
+        schedulePaint();
+    }
+    function hitIndex(event) {
+        if(!chart.plot)return -1;
+        const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+        if(x<chart.plot.left||x>=chart.plot.left+chart.plot.plotWidth||y<chart.plot.top||y>chart.plot.bottom)return -1;
         const index=Math.floor((x-chart.plot.left)/chart.plot.slot);
-        if(index<0||index>=rows.length){tip.hidden=true;return;}
+        return index>=0&&index<rows.length?index:-1;
+    }
+    if(chart.selectedKey)highlight(chart.selectedKey);
+    canvas.addEventListener("pointermove",event=>{
+        const index=hitIndex(event);
+        if(index<0){tip.hidden=true;return;}
+        const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left;
         const r=rows[index];
-        tip.textContent=r.label+"\n↓ Received: "+bytes(r.rx)+"\n↑ Sent: "+bytes(r.tx)+"\nTotal: "+bytes(total(r))+(expected?"\nReporting: "+r.coverage+"/"+expected+" interfaces":"");
+        tip.textContent=r.label+"\n↓ Received: "+bytes(r.rx)+"\n↑ Sent: "+bytes(r.tx)+"\nTotal: "+bytes(total(r))+(expected?"\nReporting: "+r.coverage+"/"+expected+" interfaces":"")+"\nClick to open table row";
         tip.hidden=false;
         tip.style.left=Math.max(4,Math.min(x+12,rect.width-tip.offsetWidth-4))+"px";
         tip.style.top="8px";
     });
     canvas.addEventListener("pointerleave",()=>tip.hidden=true);
     canvas.addEventListener("pointerdown",()=>tip.hidden=true);
+    canvas.addEventListener("click",event=>{
+        const index=hitIndex(event);
+        if(index>=0)selectRecord(index);
+    });
+    canvas.addEventListener("keydown",event=>{
+        if(!rows.length)return;
+        let index=rows.findIndex(r=>r.key===(chart.cursorKey??chart.selectedKey));
+        if(event.key==="ArrowLeft"||event.key==="ArrowRight") {
+            event.preventDefault();
+            index=index<0?(event.key==="ArrowRight"?0:rows.length-1):
+                Math.max(0,Math.min(rows.length-1,index+(event.key==="ArrowRight"?1:-1)));
+            chart.cursorKey=rows[index].key;schedulePaint();
+        } else if(event.key==="Enter"||event.key===" ") {
+            event.preventDefault();
+            selectRecord(index<0?0:index);
+        }
+    });
+    canvas.addEventListener("blur",()=>{chart.cursorKey=null;schedulePaint();});
     frag.append(box);
     if(rows.some(r=>expected && r.coverage<expected))
         frag.append(make("p","note coverage","Amber markers indicate periods with missing interface records; totals include available data only."));
-    const list=period==="top"?rows:rows.slice().reverse();
-    const headers=["Period","Received","Sent","Total",...(expected?["Reporting"]:[])];
-    const records=list.map(r=>[r.label,bytes(r.rx),bytes(r.tx),bytes(total(r)),...(expected?[r.coverage+"/"+expected]:[])]);
-    frag.append(detailsTable(key,"Traffic data · "+rows.length+" entries",headers,records,combined));
+    frag.append(details);
     return frag;
 }
 const filterInputs = new Map();
@@ -776,15 +841,16 @@ function render() {
     if(!model)return;
     observer.disconnect();charts.clear();
     const has=!!model.interfaces.length;
-    $("overview").hidden=!has;$("groups").hidden=!has;$("empty").hidden=has;
-    $("empty").textContent="No monitored interfaces found.";
+    const visibleInterfaces=model.interfaces.filter(iface=>!excluded.has(iface.name));
+    $("overview").hidden=!has;$("groups").hidden=!has;$("empty").hidden=visibleInterfaces.length>0;
+    $("empty").textContent=has?"No interfaces selected. Use the interface menu to show one or more.":"No monitored interfaces found.";
     $("count").textContent=model.interfaces.length;
     $("countLabel").textContent=model.interfaces.length===1?"interface":"interfaces";
     renderInterfaceFilter();
     $("currentPeriod").textContent=PERIODS[selected].label+" · ↓ Received / ↑ Sent";
     $("version").textContent="vnStat "+model.version+" · Server-local dates · IEC units";
     if(has){renderOverview();renderGroups();}
-    $("interfaces").replaceChildren(...model.interfaces.map(interfaceCard));
+    $("interfaces").replaceChildren(...visibleInterfaces.map(interfaceCard));
     schedulePaint();
 }
 function setStatus(state,message) {
